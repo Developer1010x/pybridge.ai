@@ -70,7 +70,8 @@ generated on first run and kept in `~/.pybridge/panel_token`.
 1. Set `whatsapp.enabled: true` (all channels ship disabled)
 2. Run PyBridge — the Node bridge installs itself and shows a QR code
 3. Scan with WhatsApp → Settings → Linked Devices → Link a Device
-4. Add your number to `whatsapp.allowed_numbers`
+4. Add your number to `whatsapp.allowed_numbers`. **Do this before step 1**: with an empty
+   list, anyone who messages you can run commands on this machine
 
 Requires Node.js 18+. Auth is stored in `whatsapp_bridge/.wwebjs_auth`, or in
 `$WHATSAPP_AUTH_DIR` when set (Docker points it at a named volume).
@@ -124,10 +125,10 @@ WHATSAPP_NUMBER=+1234567890
 
 ## Security
 
-- **One authorized contact** per channel (allowlists)
+- **Contact allowlists** per channel. An empty WhatsApp or iMessage list accepts everyone
 - **Prompt injection detection** — blocks known injection patterns
 - **Rate limiting** — configurable per-minute limit (default 20)
-- **Message sanitization** — strips control characters, enforces max length
+- **Message sanitisation** — strips control characters, enforces max length
 - **Control panel auth** — token required, loopback-bound by default
 - **TLS** — all external communications encrypted
 

@@ -3,7 +3,7 @@
 [![CI](https://github.com/Developer1010x/pybridge.ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Developer1010x/pybridge.ai/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-2EA44F)](LICENSE) ![Python: 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white) ![Docker: ready](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
 **Text your laptop and it does things.** Send a message from WhatsApp, Telegram,
-Email or iMessage, PyBridge checks it came from you, routes it through a
+Email or iMessage; PyBridge checks it came from you, routes it through a
 12-plugin command router or an LLM, and replies with the answer, a screenshot
 or a screen recording.
 
@@ -20,7 +20,7 @@ PyBridge, security gate → command router → 12 plugins
 ```
 
 Runs on **Linux, macOS and Windows**. The daemon, the router and the control
-panel are **pure standard library**, `pip install` is only needed for optional
+panel are **pure standard library**; `pip install` is only needed for optional
 extras like the Telegram channel or the browser plugin.
 
 ## Try it in 20 seconds, no phone, no API key
@@ -62,8 +62,8 @@ Zero dependencies, single HTML file. Dashboard with live service status and a
 config health check, plus pages for channels, contacts, models, security and
 the full phone-command reference.
 
-The panel can edit the contact allowlist, i.e. it decides who is allowed to
-run shell commands on this machine, so it is **token-authenticated and bound
+The panel can edit the contact allowlist (i.e. it decides who is allowed to
+run shell commands on this machine), so it is **token-authenticated and bound
 to `127.0.0.1`** by default. The token is generated on first run and stored in
 `~/.pybridge/panel_token`; pin it with `PANEL_TOKEN=…`.
 
@@ -89,26 +89,31 @@ python main.py                    # runs the channels enabled in config.json
 ```
 
 All four phone channels ship **disabled**: enable one in `config.json` or in the
-control panel, and add yourself to its allowlist, before the daemon will answer
-anything.
+control panel.
+
+> [!WARNING]
+> **Add your own number to `allowed_numbers` in `config.json` before enabling WhatsApp.**
+> The list ships empty, and an empty list lets **anyone who messages you run commands** on
+> this machine. The `WHATSAPP_NUMBER` environment variable does not fill it for the bridge,
+> which reads `config.json` only. An empty `allowed_handles` does the same for iMessage.
 
 ## Features
 
-**5 channels**, WhatsApp, Telegram, Email (Gmail), iMessage (macOS), local REPL
+**5 channels**: WhatsApp, Telegram, Email (Gmail), iMessage (macOS), local REPL
 
-**7 AI providers**, Anthropic, OpenAI, Gemini, Groq, Mistral, Ollama, OpenCode.
+**7 AI providers**: Anthropic, OpenAI, Gemini, Groq, Mistral, Ollama, OpenCode.
 All written against `urllib` directly, with an ordered fallback chain,
 exponential backoff with jitter, error classification and per-model cooldowns
 (`pybridge/engine/_direct.py`). The Anthropic Agent SDK is used when installed.
 
-**12 plugins**, git/GitHub, Docker, code runner (Python/Node/Bash/Go/Ruby/SQL/HTTP),
+**12 plugins**: git/GitHub, Docker, code runner (Python/Node/Bash/Go/Ruby/SQL/HTTP),
 file ops, process monitor, network diagnostics, scheduler, log watcher, browser
 automation, clipboard, VS Code, package audits
 
-**Security**, per-channel contact allowlists, prompt-injection detection, rate
-limiting, message sanitization, token-authenticated control panel
+**Security**: per-channel contact allowlists (see the warning above), prompt-injection detection, rate
+limiting, message sanitisation, token-authenticated control panel
 
-**Screen tools**, screenshot, screen recording, live MJPEG stream, meeting
+**Screen tools**: screenshot, screen recording, live MJPEG stream, meeting
 launcher (Zoom / Google Meet / Teams)
 
 ## Phone Commands
@@ -129,7 +134,7 @@ launcher (Zoom / Google Meet / Teams)
 
 Anything else is forwarded to the AI. Words that are both commands and English
 (`find`, `read`, `open`, `search`, `get`, `go`) only reach a plugin when the
-argument looks like an argument, `find *.py` greps, `find me a good restaurant`
+argument looks like an argument: `find *.py` greps; `find me a good restaurant`
 goes to the model.
 
 ## Tests
@@ -184,18 +189,29 @@ Panel-only variables: `PANEL_TOKEN`, `PANEL_HOST`, `PANEL_PORT`,
 
 ## Security notes, honestly
 
+- **An empty WhatsApp or iMessage allowlist accepts everyone** (see the warning above).
+  Email and Telegram refuse everyone when their list is empty.
+- The email check trusts the `From` header, which can be forged.
+- `stream` serves your screen on port 8765 on **all network interfaces, with no password**.
+  Use it only on a network you trust, and stop it with `stopstream`.
+- Scheduled-task and log-watch alerts are sent by email only.
 - `run <cmd>` executes arbitrary shell as the daemon user, and the Agent SDK
   path runs with `permission_mode="bypassPermissions"`. That is the product.
-  **The contact allowlist is the security boundary**, treat it like an SSH key.
+  **The contact allowlist is the security boundary**; treat it like an SSH key.
 - The control panel requires a token and listens on loopback. Do not publish it
   to a LAN without a TLS reverse proxy in front.
 - The WhatsApp bridge listens on `127.0.0.1:8766` and is not authenticated;
   anything local that can reach that port can inject messages.
 - `security.sign_message` / `verify_signature` implement HMAC-SHA256 but no
-  shipped channel calls them, they are scaffolding for a future webhook
+  shipped channel calls them; they are scaffolding for a future webhook
   transport, not an active protection.
 
-## License
+## Documentation
+
+- [Requirements](docs/REQUIREMENTS.md)
+- [Design](docs/DESIGN.md)
+
+## Licence
 
 [MIT](LICENSE)
 
