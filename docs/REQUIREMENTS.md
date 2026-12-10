@@ -27,7 +27,7 @@ The owner of the machine. Anyone the daemon accepts messages from has the owner'
 
 | ID | Requirement | State |
 |---|---|---|
-| N1 | Only allowed contacts can issue commands | Met for email and Telegram. **Not met** for WhatsApp or iMessage when the list is empty |
+| N1 | Only allowed contacts can issue commands | Met: an empty list blocks every incoming message (`tests/test_allowlist.py`) |
 | N2 | The panel is reachable only from this machine by default | Met |
 | N3 | The core needs only the standard library | Met; channels and some plugins have extras |
 | N4 | Unit tests need no network | `tests/` |

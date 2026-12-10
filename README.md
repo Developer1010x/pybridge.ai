@@ -91,11 +91,9 @@ python main.py                    # runs the channels enabled in config.json
 All four phone channels ship **disabled**: enable one in `config.json` or in the
 control panel.
 
-> [!WARNING]
-> **Add your own number to `allowed_numbers` in `config.json` before enabling WhatsApp.**
-> The list ships empty, and an empty list lets **anyone who messages you run commands** on
-> this machine. The `WHATSAPP_NUMBER` environment variable does not fill it for the bridge,
-> which reads `config.json` only. An empty `allowed_handles` does the same for iMessage.
+**Add your own number to `allowed_numbers` in `config.json`** (or set `WHATSAPP_NUMBER`)
+before using WhatsApp, and your handle to `allowed_handles` for iMessage. An empty list
+blocks every incoming message.
 
 ## Features
 
@@ -110,7 +108,7 @@ exponential backoff with jitter, error classification and per-model cooldowns
 file ops, process monitor, network diagnostics, scheduler, log watcher, browser
 automation, clipboard, VS Code, package audits
 
-**Security**: per-channel contact allowlists (see the warning above), prompt-injection detection, rate
+**Security**: per-channel contact allowlists, prompt-injection detection, rate
 limiting, message sanitisation, token-authenticated control panel
 
 **Screen tools**: screenshot, screen recording, live MJPEG stream, meeting
@@ -140,7 +138,7 @@ goes to the model.
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 33 hermetic tests, no network
+python3 -m unittest discover -s tests -v   # 38 hermetic tests, no network
 cd pybridge && python3 test_run.py         # live smoke test on this machine
 ```
 
@@ -189,8 +187,8 @@ Panel-only variables: `PANEL_TOKEN`, `PANEL_HOST`, `PANEL_PORT`,
 
 ## Security notes, honestly
 
-- **An empty WhatsApp or iMessage allowlist accepts everyone** (see the warning above).
-  Email and Telegram refuse everyone when their list is empty.
+- An empty allowlist refuses everyone, on every channel.
+- Change the example Telegram ID (`123456789`) to your own before enabling Telegram.
 - The email check trusts the `From` header, which can be forged.
 - `stream` serves your screen on port 8765 on **all network interfaces, with no password**.
   Use it only on a network you trust, and stop it with `stopstream`.

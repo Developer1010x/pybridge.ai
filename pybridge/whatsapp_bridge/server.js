@@ -24,9 +24,20 @@ app.use(express.json());
 const CONFIG_PATH = path.join(__dirname, "..", "config.json");
 const config = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
 const WA_CFG = config.whatsapp || {};
-const ALLOWED_NUMBERS = (WA_CFG.allowed_numbers || []).map((n) =>
-  n.replace(/[^0-9]/g, "") + "@c.us"
-);
+// WHATSAPP_NUMBER overrides config.json, as it does in main.py.
+const ALLOWED_NUMBERS = (
+  process.env.WHATSAPP_NUMBER
+    ? [process.env.WHATSAPP_NUMBER]
+    : WA_CFG.allowed_numbers || []
+)
+  .map((n) => String(n).replace(/[^0-9]/g, ""))
+  .filter(Boolean)
+  .map((n) => n + "@c.us");
+if (ALLOWED_NUMBERS.length === 0) {
+  console.log(
+    "[whatsapp] allowed_numbers is empty: all incoming messages will be blocked."
+  );
+}
 const PORT = WA_CFG.bridge_port || 8766;
 
 // Auth lives wherever WHATSAPP_AUTH_DIR points (Docker mounts a named volume
@@ -129,7 +140,7 @@ function handleMsg(msg) {
     senderNum = msg.from.replace("@c.us", "");
     replyTo   = msg.from;
     // Authorization check for incoming messages
-    if (ALLOWED_NUMBERS.length > 0 && !ALLOWED_NUMBERS.includes(msg.from)) {
+    if (!ALLOWED_NUMBERS.includes(msg.from)) {
       console.log(`[whatsapp] Blocked from unauthorized: ${senderNum}`);
       return;
     }

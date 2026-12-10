@@ -102,12 +102,11 @@ def _get_new_messages(allowed_handles: list[str]) -> list[dict]:
             if rowid > _last_rowid:
                 _last_rowid = rowid
 
-            # Authorization: skip if not in allowed list
-            if allowed_handles:
-                normalized_allowed = [h.strip().lower() for h in allowed_handles]
-                if handle.strip().lower() not in normalized_allowed:
-                    log.warning(f"[imessage] Blocked message from {handle}")
-                    continue
+            # Authorization: skip if not in allowed list (an empty list blocks all)
+            normalized_allowed = [h.strip().lower() for h in allowed_handles]
+            if handle.strip().lower() not in normalized_allowed:
+                log.warning(f"[imessage] Blocked message from {handle}")
+                continue
 
             if text:
                 results.append({"handle": handle, "text": text, "rowid": rowid})
